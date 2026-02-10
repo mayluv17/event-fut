@@ -1,0 +1,45 @@
+model Event {
+    id          String   @id @default(nanoid(8))
+    userId      String?  @map("user_id") // optional for now, should be required later
+    name        String
+    description String?
+    status      Status   @default(ACTIVE)
+    createdAt   DateTime @default(now()) @map("created_at")
+    updatedAt   DateTime @updatedAt @map("updated_at")
+
+    dates EventDate[]
+    votes EventVote[]
+
+    @@index([userId, name, status])
+    @@map("events")
+}
+
+model EventDate {
+    id        String   @id @default(nanoid(8))
+    eventId   String   @map("event_id")
+    date      String
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+    @@index([eventId, date])
+    @@map("event_dates")
+}
+
+model EventVote {
+    id        String   @id @default(nanoid(8))
+    eventId   String   @map("event_id")
+    userId    String?  @map("user_id") // optional for now, should be required later
+    name      String
+    date      String
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+    // prevent duplicate votes from same user, same date - should be userId later when we make it required
+    @@unique([eventId, name, date])
+    @@index([eventId, date])
+    @@map("votes")
+}
